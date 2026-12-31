@@ -30,8 +30,6 @@ export interface MonsterSkillRecord {
 }
 
 export const MONSTER_DB_PATH_SEGMENTS = [
-    "Game",
-    "JX3",
     "bin",
     "zhcn_hd",
     "interface",
@@ -42,8 +40,6 @@ export const MONSTER_DB_PATH_SEGMENTS = [
 ];
 
 export const BAG_STAT_PATH_SEGMENTS = [
-    "Game",
-    "JX3",
     "bin",
     "zhcn_hd",
     "interface",
@@ -53,6 +49,24 @@ export const BAG_STAT_PATH_SEGMENTS = [
     "role_statistics",
     "bag_stat.v4.db",
 ];
+
+/**
+ * 定位 JX3 客户端根目录（里面有 bin\zhcn_hd 的那一层）：
+ * - 选择 SeasunGame 时：SeasunGame\Game\JX3；
+ * - 直接选择 JX3 文件夹时：文件夹本身就是客户端根目录。
+ */
+export const resolveGameRootFromDirectory = async (root: any): Promise<any> => {
+    try {
+        const game = await root.getDirectoryHandle("Game");
+        try {
+            return await game.getDirectoryHandle("JX3");
+        } catch {
+            return game;
+        }
+    } catch {
+        return root;
+    }
+};
 
 export interface BagSkillBookRecord {
     name: string;
@@ -253,13 +267,13 @@ export const parseBagStatisticsDatabase = async (buffer: ArrayBuffer): Promise<R
 
 /** 从用户选择的 SeasunGame 目录句柄出发，按固定路径取 monster_skills.db 文件。 */
 export const readMonsterSkillsFileFromDirectory = async (root: any): Promise<File> => {
-    let current = root;
+    let current = await resolveGameRootFromDirectory(root);
     for (let i = 0; i < MONSTER_DB_PATH_SEGMENTS.length - 1; i++) {
         try {
             current = await current.getDirectoryHandle(MONSTER_DB_PATH_SEGMENTS[i]);
         } catch {
             throw new Error(
-                `没有找到 ${MONSTER_DB_PATH_SEGMENTS.slice(0, i + 1).join("\\")}；请确认选择的是 SeasunGame 这个文件夹`
+                `没有找到 ${MONSTER_DB_PATH_SEGMENTS.slice(0, i + 1).join("\\")}；请确认选择的是 SeasunGame 或 JX3 这个文件夹`
             );
         }
     }
@@ -275,7 +289,7 @@ export const readMonsterSkillsFileFromDirectory = async (root: any): Promise<Fil
 
 /** 从 SeasunGame 目录句柄按固定路径取角色统计背包库 bag_stat.v4.db。 */
 export const readBagStatisticsFileFromDirectory = async (root: any): Promise<File> => {
-    let current = root;
+    let current = await resolveGameRootFromDirectory(root);
     for (let i = 0; i < BAG_STAT_PATH_SEGMENTS.length - 1; i++) {
         try {
             current = await current.getDirectoryHandle(BAG_STAT_PATH_SEGMENTS[i]);
@@ -301,8 +315,8 @@ export const readBagStatisticsFileFromDirectory = async (root: any): Promise<Fil
  * 返回 `${server}\u0000${roleName}` → 账号名数组（同名同服若出现在多账号下则不唯一）。
  */
 export const readAccountRoleMapFromSeasunDirectory = async (root: any): Promise<Record<string, string[]>> => {
-    let current = root;
-    for (const segment of ["Game", "JX3", "bin", "zhcn_hd", "userdata"]) {
+    let current = await resolveGameRootFromDirectory(root);
+    for (const segment of ["bin", "zhcn_hd", "userdata"]) {
         try {
             current = await current.getDirectoryHandle(segment);
         } catch {
