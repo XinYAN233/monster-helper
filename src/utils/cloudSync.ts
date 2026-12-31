@@ -24,7 +24,7 @@ import { isBrowseMode } from "@/utils/browseMode";
  */
 const CLOUD_USER_KEY = "mh-cloud-username";
 const GITHUB_API = "https://api.github.com";
-const CLOUD_REPO = "mizukico/monster-helper-data";
+const CLOUD_REPO = "XinYAN233/monster-helper-data";
 const CLOUD_LEGACY_PATH = "sync.json";
 const CLOUD_ROOMS_DIR = "rooms";
 const CLOUD_BRANCH = "main";
