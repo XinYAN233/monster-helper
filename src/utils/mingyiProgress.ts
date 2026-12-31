@@ -1,4 +1,4 @@
-import { decodeBinaryLuaTable, loadSqlJs, type MonsterSkillRecord } from "./monsterSkillsDb";
+import { decodeBinaryLuaTable, loadSqlJs, resolveGameRootFromDirectory, type MonsterSkillRecord } from "./monsterSkillsDb";
 
 /**
  * 茗伊角色统计的百战剩余次数。
@@ -13,7 +13,7 @@ import { decodeBinaryLuaTable, loadSqlJs, type MonsterSkillRecord } from "./mons
  * 同一场登录内打完后的变化要等下次登录刷新文件。
  */
 export const MINGYI_PROGRESS_KEY = "MY_RoleStatistics_RoleStat.tAlertTodayVal";
-export const MINGYI_DATA_ROOT_SEGMENTS = ["Game", "JX3", "bin", "zhcn_hd", "interface", "my#data"];
+export const MINGYI_DATA_ROOT_SEGMENTS = ["bin", "zhcn_hd", "interface", "my#data"];
 
 const WEEK_SECONDS = 7 * 24 * 3600;
 const CHINA_OFFSET_SECONDS = 8 * 3600;
@@ -162,6 +162,7 @@ export const readMingyiProgressFileFromDirectory = async (root: any, guid: strin
     if (!/^\d+$/.test(guid)) return null;
     let current = root;
     try {
+        current = await resolveGameRootFromDirectory(root);
         for (const segment of MINGYI_DATA_ROOT_SEGMENTS) current = await current.getDirectoryHandle(segment);
         current = await current.getDirectoryHandle(`${guid}@zhcn_hd`);
         current = await current.getDirectoryHandle("userdata");
@@ -179,6 +180,7 @@ export const readMingyiProgressFileFromDirectory = async (root: any, guid: strin
 export const readMingyiProgressSignatureFromDirectory = async (root: any): Promise<string> => {
     let dataDir = root;
     try {
+        dataDir = await resolveGameRootFromDirectory(root);
         for (const segment of MINGYI_DATA_ROOT_SEGMENTS) dataDir = await dataDir.getDirectoryHandle(segment);
     } catch {
         return "mingyi-missing";
